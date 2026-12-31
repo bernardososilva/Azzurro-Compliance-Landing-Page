@@ -1,6 +1,6 @@
 # Azzurro — Landing page
 
-Página estática (HTML, CSS e JavaScript), sem etapa de build. Publicação pelo GitHub Pages: Settings → Pages → Deploy from a branch, pasta `/ (root)`. Cada envio para a branch escolhida atualiza o site.
+Página estática (HTML, CSS e JavaScript), sem etapa de build. Publicado na Netlify: não há comando de build e a pasta publicada é a raiz. O arquivo `_headers` define cache e cabeçalhos de segurança.
 
 Para ver localmente:
 
