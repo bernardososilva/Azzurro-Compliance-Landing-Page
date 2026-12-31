@@ -1,6 +1,6 @@
 # Azzurro — Landing page
 
-Página estática (HTML, CSS e JavaScript), sem etapa de build. Para publicar, envie todo o conteúdo do repositório para a hospedagem.
+Página estática (HTML, CSS e JavaScript), sem etapa de build. Publicação pelo GitHub Pages: Settings → Pages → Deploy from a branch, pasta `/ (root)`. Cada envio para a branch escolhida atualiza o site.
 
 Para ver localmente:
 
