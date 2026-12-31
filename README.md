@@ -1,6 +1,6 @@
 # Azzurro — Landing page
 
-Página estática (HTML, CSS e JavaScript), sem etapa de build. Publicado na Netlify: não há comando de build e a pasta publicada é a raiz. O arquivo `_headers` define cache e cabeçalhos de segurança.
+Página estática (HTML, CSS e JavaScript), sem etapa de build. Publicado pelo GitHub Pages, a partir da raiz (`/`) da branch escolhida em Settings → Pages. Cada envio para essa branch atualiza o site.
 
 Para ver localmente:
 
