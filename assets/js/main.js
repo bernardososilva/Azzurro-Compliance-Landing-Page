@@ -30,6 +30,21 @@
   addEventListener('scroll', navState, { passive: true });
   navState();
 
+  /* ---------- Links internos: sempre rolam a página, nunca um bloco por dentro ---------- */
+  var lenis;
+  $$('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var to = $(a.getAttribute('href'));
+      menu(false);
+      if (!to || a.classList.contains('skip')) return;
+      e.preventDefault();
+      history.pushState(null, '', a.getAttribute('href'));
+      var y = to.id === 'topo' ? 0 : Math.max(0, to.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(to).scrollMarginTop) || 0));
+      if (lenis) lenis.scrollTo(y, { duration: 1.3 });
+      else scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' });
+    });
+  });
+
   /* ---------- Sob medida: alternador ---------- */
   var seg = $('.seg'), segPill = $('.seg i'), segBtns = $$('.seg button'), hasG = !!window.gsap;
   function movePill() {
@@ -97,21 +112,26 @@
   gsap.defaults({ ease: 'power3.out' });
 
   if (window.Lenis && matchMedia('(pointer: fine)').matches) {
-    var lenis = new Lenis({ lerp: .11 });
+    lenis = new Lenis({ lerp: .11 });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
     gsap.ticker.lagSmoothing(0);
   }
-  $$('a[href^="#"]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      var to = $(a.getAttribute('href'));
-      menu(false);
-      if (!to || !lenis || a.classList.contains('skip')) return;
-      e.preventDefault();
-      history.pushState(null, '', a.getAttribute('href'));
-      lenis.scrollTo(to.id === 'topo' ? 0 : to, { duration: 1.3 });
+  /* ---------- Parallax: o navegador move, o JS só mede; sem suporte, o GSAP assume ---------- */
+  var native = window.CSS && CSS.supports('animation-timeline', 'scroll()') && CSS.supports('translate', '0 1px'), pars = [];
+  function num(v) { return typeof v === 'function' ? v() : v; }
+  function top(el) { return el.getBoundingClientRect().top + scrollY; }
+  function measure() {
+    pars.forEach(function (p) {
+      [['--f', p[1]], ['--t', p[2]], ['--a', p[3]], ['--b', p[4]]].forEach(function (v) { p[0].style.setProperty(v[0], num(v[1]).toFixed(1) + 'px'); });
+      p[0].classList.add('par');
     });
-  });
+  }
+  function par(el, from, to, start, end) {
+    if (native) { pars.push([el, from, to, start, end]); return; }
+    gsap.fromTo(el, { y: from }, { y: to, ease: 'none', scrollTrigger: { start: start, end: end, scrub: true, invalidateOnRefresh: true } });
+  }
+  ScrollTrigger.addEventListener('refresh', measure);
 
   /* ---------- Entrada do hero ---------- */
   var fades = $$('.hero [data-intro=fade]');
@@ -127,9 +147,10 @@
     var rest = trees.offsetTop;                                      // topo das árvores no fim do trajeto
     return Math.min(0, innerHeight * .865 - rest);                    // no início, só as copas aparecem
   }
-  gsap.fromTo(trees, { y: treeStart }, { y: 0, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: function () { return '+=' + Math.max(1, hero.offsetHeight - innerHeight * .9); }, scrub: true, invalidateOnRefresh: true } });
-  gsap.fromTo('.hero__sky', { y: 0 }, { y: function () { return innerHeight * .42; }, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
-  gsap.fromTo('.app', { y: 0 }, { y: -46, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  var heroEnd = function () { return hero.offsetHeight; };
+  par(trees, treeStart, 0, 0, function () { return Math.max(1, hero.offsetHeight - innerHeight * .9); });
+  par($('.hero__sky'), 0, function () { return innerHeight * .42; }, 0, heroEnd);
+  par($('.app'), 0, -46, 0, heroEnd);
   gsap.fromTo('.strip', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1, scrollTrigger: { trigger: '.strip', start: 'top 92%' } });
 
   /* ---------- Revelações ao rolar ---------- */
@@ -145,11 +166,14 @@
     ScrollTrigger.batch(items, { start: 'top 92%', once: true, onEnter: function (b) { gsap.fromTo(b, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 1.15, stagger: .13 }); } });
   });
   $$('[data-par]').forEach(function (el) {
-    var v = +el.dataset.par;
-    gsap.fromTo(el, { y: v }, { y: -v, ease: 'none', scrollTrigger: { trigger: el.closest('.hub,.vault,.why'), start: 'top bottom', end: 'bottom top', scrub: true } });
+    var v = +el.dataset.par, box = el.closest('.hub,.vault,.why');
+    par(el, v, -v, function () { return top(box) - innerHeight; }, function () { return top(box) + box.offsetHeight; });
   });
-  gsap.fromTo('.foot__word span', { yPercent: 60 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.foot__word', start: 'top bottom', end: 'bottom bottom', scrub: true } });
-  gsap.fromTo('.foot__word img', { yPercent: 34 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.foot__word', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+  var word = $('.foot__word');
+  [['span', .6], ['img', .34]].forEach(function (w) {
+    var el = $(w[0], word);
+    par(el, function () { return el.offsetHeight * w[1]; }, 0, function () { return top(word) - innerHeight; }, function () { return top(word) + word.offsetHeight - innerHeight; });
+  });
 
   /* ---------- Laços: só rodam quando estão na tela ---------- */
   function loop(trigger, build, delay) {
@@ -254,6 +278,7 @@
 
   ScrollTrigger.create({ trigger: '#vault', start: 'top 80%', end: 'bottom 10%', onToggle: function (s) { vaultSeen = s.isActive; s.isActive ? play() : pause(); } });
 
+  measure();
   addEventListener('load', function () { fit(); ScrollTrigger.refresh(); });
   if (document.fonts) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
 })();
