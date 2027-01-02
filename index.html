@@ -16,10 +16,12 @@
 <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/img/vale.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/style.css?v=2">
+<link rel="stylesheet" href="assets/css/style.css?v=3">
 <noscript><style>.seg{display:none}</style></noscript>
 <script>
   document.documentElement.classList.add('js');
+  // Telas de toque (o iPad se apresenta como Mac) usam a versão leve da rolagem.
+  if (navigator.maxTouchPoints > 0 && (matchMedia('(pointer: coarse)').matches || /Mac|iP(ad|hone|od)/.test(navigator.platform))) document.documentElement.classList.add('touch');
   // Se os scripts não carregarem, o conteúdo aparece mesmo assim.
   setTimeout(function () { if (!window.azzurroPronto) document.documentElement.classList.remove('js'); }, 4000);
 </script>
@@ -338,6 +340,6 @@
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/lenis.min.js" defer></script>
-<script src="assets/js/main.js?v=2" defer></script>
+<script src="assets/js/main.js?v=3" defer></script>
 </body>
 </html>

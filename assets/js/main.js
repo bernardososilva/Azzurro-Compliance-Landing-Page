@@ -5,6 +5,7 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var root = document.documentElement;
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var touch = root.classList.contains('touch');
 
   /* ---------- Mockups: desenhados em tamanho fixo e ajustados ao contêiner ---------- */
   var small = matchMedia('(max-width: 760px)');
@@ -111,7 +112,7 @@
   gsap.registerPlugin(ScrollTrigger);
   gsap.defaults({ ease: 'power3.out' });
 
-  if (window.Lenis && matchMedia('(pointer: fine)').matches) {
+  if (window.Lenis && !touch && matchMedia('(pointer: fine)').matches) {
     lenis = new Lenis({ lerp: .11 });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
@@ -128,6 +129,7 @@
     });
   }
   function par(el, from, to, start, end) {
+    if (touch) return;                                                // no toque, quem cuida das árvores é o CSS
     if (native) { pars.push([el, from, to, start, end]); return; }
     gsap.fromTo(el, { y: from }, { y: to, ease: 'none', scrollTrigger: { start: start, end: end, scrub: true, invalidateOnRefresh: true } });
   }
@@ -176,11 +178,27 @@
   });
 
   /* ---------- Laços: só rodam quando estão na tela ---------- */
+  var loops = [], rolling = false, rest;
+  function run(l) { l.on && !rolling ? l.tl.play() : l.tl.pause(); }
   function loop(trigger, build, delay) {
-    var tl = build().pause();
-    ScrollTrigger.create({ trigger: trigger, start: 'top 95%', end: 'bottom 5%', onToggle: function (s) { s.isActive ? gsap.delayedCall(delay && !tl.time() ? delay : 0, function () { tl.play(); }) : tl.pause(); } });
-    return tl;
+    var l = { tl: build().pause(), on: false };
+    loops.push(l);
+    ScrollTrigger.create({ trigger: trigger, start: 'top 95%', end: 'bottom 5%', onToggle: function (s) {
+      l.on = s.isActive;
+      if (l.on && delay && !l.tl.time()) gsap.delayedCall(delay, run, [l]); else run(l);
+    } });
+    return l.tl;
   }
+  // No toque, os laços esperam a rolagem terminar: o aparelho fica livre para rolar.
+  var iso = $('.iso'), isoOn = false;
+  function arcs() { iso.classList.toggle('is-still', !isoOn || rolling); }
+  ScrollTrigger.create({ trigger: iso, start: 'top bottom', end: 'bottom top', onToggle: function (s) { isoOn = s.isActive; arcs(); } });
+  arcs();
+  if (touch) addEventListener('scroll', function () {
+    clearTimeout(rest);
+    rest = setTimeout(function () { rolling = false; loops.forEach(run); arcs(); }, 180);
+    if (!rolling) { rolling = true; loops.forEach(run); arcs(); }
+  }, { passive: true });
   function draw(tl, p, dur, at) {
     var L = p.getTotalLength();
     gsap.set(p, { strokeDasharray: L, strokeDashoffset: L });
@@ -189,7 +207,7 @@
   function cls(tl, el, c, on, at) { tl.call(function () { $(el) && $(el).classList.toggle(c, on); }, null, at); }
 
   // 1. Fluxo de análise dentro do app
-  loop('.app', function () {
+  loop('.hero', function () {                                         // o hero já está na tela na carga; o app ainda está subindo
     var tl = gsap.timeline({ repeat: -1, repeatDelay: .6 }), t = .3, dot = $('#dot');
     var seq = [['#n1', '#e1', '#n2'], ['#n2', '#e2', '#n3'], ['#n3', '#e3', '#n4'], ['#n4', '#e4', '#n5']];
     cls(tl, '#n1', 'is-live', true, t); t += .7;
