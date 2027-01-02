@@ -16,7 +16,8 @@ Depois abra `http://localhost:8000`.
 - `politica-de-privacidade/`: política de privacidade (texto preliminar do site atual, pendente de validação)
 - `assets/css/style.css`: estilos; as cores da marca ficam no início do arquivo
 - `assets/js/main.js`: animações, parallax e interações
-- `assets/img/`: cenário 3D original, favicon e imagem de compartilhamento (`og.jpg`)
+- `assets/img/`: favicon e imagem de compartilhamento (`og.jpg`)
+- `assets/js/linhas.js`: linhas de luz animadas (azul, branco e roxo)
 - `assets/fonts/`: Newsreader e Inter (licença OFL)
 - `assets/vendor/`: GSAP, ScrollTrigger e Lenis
 
