@@ -206,30 +206,71 @@
   }
   function cls(tl, el, c, on, at) { tl.call(function () { $(el) && $(el).classList.toggle(c, on); }, null, at); }
 
-  // 1. Fluxo de análise dentro do app
+  // 1. Plataforma: abre o documento, lê, destaca, escreve o resultado e consolida o relatório
   loop('.hero', function () {                                         // o hero já está na tela na carga; o app ainda está subindo
-    var tl = gsap.timeline({ repeat: -1, repeatDelay: .6 }), t = .3, dot = $('#dot');
-    var seq = [['#n1', '#e1', '#n2'], ['#n2', '#e2', '#n3'], ['#n3', '#e3', '#n4'], ['#n4', '#e4', '#n5']];
-    cls(tl, '#n1', 'is-live', true, t); t += .7;
-    seq.forEach(function (s) {
-      var p = $(s[1]), L = p.getTotalLength(), o = { v: 0 }, d = L / 130 + .35;
-      cls(tl, s[0], 'is-done', true, t);
-      tl.set(dot, { opacity: 1 }, t);
-      draw(tl, p, d, t);
-      tl.fromTo(o, { v: 0 }, { v: 1, duration: d, ease: 'power1.inOut', onUpdate: function () { var q = p.getPointAtLength(o.v * L); dot.setAttribute('cx', q.x); dot.setAttribute('cy', q.y); } }, t);
-      t += d;
-      cls(tl, s[0], 'is-live', false, t); cls(tl, s[2], 'is-live', true, t);
-      tl.set(dot, { opacity: 0 }, t); t += .75;
+    var ui = $('#ui'), row = $('#uRow'), novo = $('#uNew'), page = $('#uPage'), scan = $('#uScan'), desk = $('.u-desk'), cur = $('#uCur');
+    var stat = $('#uStat'), statTx = $('#uStat b'), btn = $('#uBtn'), btnTx = $('#uBtn b'), btnBar = $('#uBtn i'), prog = $('#uProg');
+    var marks = ['#uM1', '#uM2'].map(function (s) { return $(s); }), cards = $$('.u-pt'), pct = { v: 0 };
+    var secs = $$('[data-u]').map(function (s) {
+      var p = $('[data-say]', s), sk = document.createElement('span');
+      p.innerHTML = p.textContent.split(' ').map(function (w) { return '<span>' + w + '</span>'; }).join(' ');
+      sk.className = 'u-skel'; sk.innerHTML = '<i></i><i></i><i></i><i></i>'; s.appendChild(sk);
+      return { words: $$('span', p), sk: sk, src: $('.u-src', s) };
     });
-    cls(tl, '#n5', 'is-done', true, t);
-    tl.to('#cur2', { x: 34, y: -30, duration: 1.6, ease: 'power2.inOut' }, 1).to('#cur2', { x: 0, y: 0, duration: 1.6, ease: 'power2.inOut' }, 4.2)
-      .to('#cur1', { x: 26, y: 18, duration: 1.2, ease: 'power2.inOut' }, .6).to('#cur1', { x: 0, y: 0, duration: 1.4, ease: 'power2.inOut' }, 3.6);
-    t += 1.6;
-    tl.to('.cv__lines .live path', { opacity: 0, duration: .5 }, t);
-    tl.call(function () { $$('#flow .nd').forEach(function (n) { n.classList.remove('is-live', 'is-done'); }); }, null, t + .3);
-    tl.set('.cv__lines .live path', { strokeDashoffset: function (i, p) { return p.getTotalLength(); } }, t + .55).set('.cv__lines .live path', { opacity: 1 }, t + .6);
+    var words = secs[0].words.concat(secs[1].words), sks = secs.map(function (s) { return s.sk; }), srcs = secs.map(function (s) { return s.src; });
+    function at(el, dx, dy) {                                         // posição de um elemento dentro do desenho, sem a escala
+      var a = ui.getBoundingClientRect(), b = el.getBoundingClientRect(), k = a.width / ui.offsetWidth;
+      return { x: (b.left - a.left + b.width * dx) / k, y: (b.top - a.top + b.height * dy) / k };
+    }
+    function go(el, dx, dy, dur) { return function () { if (el.offsetWidth) gsap.to(cur, Object.assign({ duration: dur, ease: 'power2.inOut', overwrite: 'auto' }, at(el, dx, dy))); }; }
+    function status(t, ok) { statTx.textContent = t; stat.classList.toggle('is-ok', !!ok); }
+    function zero() {
+      row.classList.remove('on'); btn.classList.remove('is-ok'); btnTx.textContent = 'Consolidar relatório'; status('Aguardando documento');
+      gsap.set(words.concat(srcs), { opacity: 0 }); gsap.set(cards, { opacity: 0, y: 14 }); gsap.set(sks, { opacity: 1 });
+      gsap.set(marks, { backgroundSize: '0% 100%' }); gsap.set(page, { opacity: 0, y: 16 }); gsap.set(novo, { opacity: 0, x: -14 });
+      gsap.set([prog, btnBar], { scaleX: 0, opacity: 1 }); gsap.set(btn, { opacity: .45 }); gsap.set(scan, { opacity: 0, y: -74 });
+      gsap.set(cur, Object.assign({ opacity: 1, scale: 1 }, at(desk, .62, .42)));
+    }
+    zero();
+    var tl = gsap.timeline({ repeat: -1, repeatDelay: .2 }), T = 5.2, S = 2.2;
+    tl.call(zero, null, 0)
+      .call(go(row, .55, .55, 1), null, .25)
+      .to(cur, { scale: .8, duration: .12, yoyo: true, repeat: 1 }, 1.35)
+      .call(function () { row.classList.add('on'); status('Abrindo documento'); }, null, 1.45)
+      .to(page, { opacity: 1, y: 0, duration: .6, ease: 'power3.out' }, 1.55)
+      .call(go(desk, .88, .3, 1.2), null, 1.9)
+      // leitura
+      .set(scan, { opacity: 1 }, S)
+      .fromTo(scan, { y: -74 }, { y: function () { return desk.offsetHeight - 76; }, duration: T, ease: 'none', immediateRender: false }, S)
+      .to(page, { y: function () { return Math.min(0, desk.offsetHeight - 760); }, duration: T, ease: 'none' }, S)
+      .fromTo(pct, { v: 0 }, { v: 100, duration: T, ease: 'none', immediateRender: false, onUpdate: function () { var t = 'Analisando ' + Math.round(pct.v) + '%'; if (statTx.textContent !== t && pct.v < 100) status(t); } }, S)
+      .to(prog, { scaleX: 1, duration: T, ease: 'none' }, S)
+      .to(sks, { opacity: .45, duration: .65, yoyo: true, repeat: 3, ease: 'sine.inOut' }, S)
+      .to(scan, { opacity: 0, duration: .4 }, S + T)
+      .to(marks[0], { backgroundSize: '100% 100%', duration: 1, ease: 'power1.inOut' }, S + T * .5)
+      .to(marks[1], { backgroundSize: '100% 100%', duration: .9, ease: 'power1.inOut' }, S + T * .8);
+    [S + T * .58, S + T * .86].forEach(function (t, i) {              // resultado escrito palavra por palavra
+      tl.to(secs[i].sk, { opacity: 0, duration: .25, overwrite: 'auto' }, t)
+        .to(secs[i].words, { opacity: 1, duration: .2, stagger: .03, ease: 'none' }, t + .1)
+        .fromTo(secs[i].src, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .4, immediateRender: false }, t + 1.35);
+    });
+    var E = S + T + 1.1;
+    tl.call(function () { status('Revisão em andamento'); }, null, S + T + .05)
+      .to(prog, { opacity: 0, duration: .4 }, S + T + .2)
+      .to(cards, { opacity: 1, y: 0, duration: .6, stagger: .4, ease: 'power3.out' }, E)
+      .to(btn, { opacity: 1, duration: .4 }, E + .9)
+      // relatório
+      .call(go(btn, .6, .6, 1.1), null, E + 1)
+      .to(cur, { scale: .8, duration: .12, yoyo: true, repeat: 1 }, E + 2.3)
+      .call(function () { btnTx.textContent = 'Consolidando...'; }, null, E + 2.4)
+      .to(btnBar, { scaleX: 1, duration: 1.3, ease: 'power1.inOut' }, E + 2.4)
+      .call(function () { btnTx.textContent = 'Relatório consolidado'; btn.classList.add('is-ok'); status('Revisão concluída', true); }, null, E + 3.75)
+      .set(btnBar, { scaleX: 0 }, E + 3.76)
+      .to(novo, { opacity: 1, x: 0, duration: .6, ease: 'power3.out' }, E + 3.9)
+      .to(cur, { opacity: 0, duration: .4 }, E + 4.2)
+      .to([page, novo].concat(words, srcs, cards), { opacity: 0, duration: .45, ease: 'none' }, E + 7.4);
     return tl;
-  }, 1.6);
+  }, 1.2);
 
   // 2. Equipe trabalhando junta
   loop('#team', function () {
