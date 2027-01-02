@@ -10,13 +10,12 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Azzurro | Inteligência e Tecnologia para Due Diligence">
 <meta property="og:description" content="Soluções personalizadas de inteligência artificial, análise documental e tecnologia aplicada a processos de due diligence.">
-<meta property="og:image" content="https://www.azzurrocompliance.com.br/assets/img/og.jpg?v=4">
+<meta property="og:image" content="https://www.azzurrocompliance.com.br/assets/img/og.jpg?v=5">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/img/vale.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/style.css?v=4">
+<link rel="stylesheet" href="assets/css/style.css?v=5">
 <noscript><style>.seg{display:none}</style></noscript>
 <script>
   document.documentElement.classList.add('js');
@@ -91,7 +90,7 @@
 
 <!-- ============ HERO ============ -->
 <section class="hero" id="topo">
-  <div class="hero__sky" aria-hidden="true"><img src="assets/img/vale.webp" alt="" width="2400" height="1350" fetchpriority="high"></div>
+  <div class="hero__sky" aria-hidden="true"><canvas data-linhas="ceu"></canvas></div>
 
   <div class="hero__copy">
     <a class="pill" data-intro="fade" href="#solucoes">Tecnologia para due diligence <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
@@ -167,7 +166,7 @@
     </div>
   </div>
 
-  <div class="hero__trees" aria-hidden="true"><img src="assets/img/bosque.webp" alt="" width="2600" height="660"></div>
+  <div class="hero__wave" aria-hidden="true"><canvas data-linhas="hero"></canvas></div>
 
   <div class="strip">
     <p>Frentes complementares<br>em um só ecossistema</p>
@@ -257,8 +256,7 @@
       <li style="--x:83%;--y:66%"><span><svg class="i" aria-hidden="true"><use href="#i-file-chart-column"/></svg></span>Relatórios Inteligentes</li>
     </ul>
     <div class="hub__core" aria-hidden="true"><svg class="i mk" aria-hidden="true"><use href="#i-mark"/></svg></div>
-    <img class="hub__leaf" src="assets/img/folhas.webp" alt="" width="700" height="700" loading="lazy" data-par="-70">
-    <img class="hub__trees" src="assets/img/bosque.webp" alt="" width="2600" height="660" loading="lazy" data-par="46">
+    <canvas class="hub__wave" data-linhas="hub" aria-hidden="true"></canvas>
   </div>
 </section>
 
@@ -292,7 +290,7 @@
   <span class="badge" data-rise><i><svg class="i mk" aria-hidden="true"><use href="#i-mark"/></svg></i>Segurança</span>
   <h2 class="display" data-lines><span class="ln"><span>Seus documentos</span></span> <span class="ln"><span>são só seus</span></span></h2>
   <div class="vault" id="vault" data-rise>
-    <div class="vault__bg" aria-hidden="true"><img src="assets/img/copas.webp" alt="" width="1800" height="1000" loading="lazy" data-par="70"></div>
+    <div class="vault__bg" aria-hidden="true"><canvas data-linhas="cofre"></canvas></div>
     <div class="vault__say">
       <div class="say is-on" id="say-0" role="tabpanel" aria-labelledby="tab-0"><p>A Azzurro não armazena e não tem acesso aos documentos e processos feitos por clientes na plataforma.</p><footer><span class="ring"><svg class="i" aria-hidden="true"><use href="#i-lock-keyhole"/></svg></span><span><b>Privacidade</b><small>Sem armazenamento e sem acesso</small></span></footer></div>
       <div class="say" id="say-1" role="tabpanel" aria-labelledby="tab-1"><p>A plataforma é implementada individualmente para cada cliente.</p><footer><span class="ring"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg></span><span><b>Implementação</b><small>Individual, conforme a sua operação</small></span></footer></div>
@@ -339,12 +337,13 @@
     </nav>
   </div>
   <div class="foot__bot"><p>© 2026 Azzurro. Todos os direitos reservados.</p><a href="politica-de-privacidade/">Política de Privacidade</a></div>
-  <div class="foot__word" aria-hidden="true"><span>azzurro</span><img src="assets/img/bosque.webp" alt="" width="2600" height="660" loading="lazy"></div>
+  <div class="foot__word" aria-hidden="true"><span>azzurro</span><canvas data-linhas="rodape"></canvas></div>
 </footer>
 
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/lenis.min.js" defer></script>
-<script src="assets/js/main.js?v=4" defer></script>
+<script src="assets/js/linhas.js?v=5" defer></script>
+<script src="assets/js/main.js?v=5" defer></script>
 </body>
 </html>

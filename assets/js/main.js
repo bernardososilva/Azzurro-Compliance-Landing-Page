@@ -129,7 +129,7 @@
     });
   }
   function par(el, from, to, start, end) {
-    if (touch) return;                                                // no toque, quem cuida das árvores é o CSS
+    if (touch) return;                                                // no toque, quem prende as linhas é o CSS
     if (native) { pars.push([el, from, to, start, end]); return; }
     gsap.fromTo(el, { y: from }, { y: to, ease: 'none', scrollTrigger: { start: start, end: end, scrub: true, invalidateOnRefresh: true } });
   }
@@ -143,14 +143,14 @@
     .fromTo('.app-wrap', { opacity: 0, y: 190 }, { opacity: 1, y: 0, duration: 1.5, ease: 'power4.out' }, .3)
     .fromTo(fades.slice(1), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1, stagger: .14 }, .5);
 
-  /* ---------- Parallax do hero: céu lento, app no ritmo da página, árvores revelando o app ---------- */
-  var hero = $('.hero'), trees = $('.hero__trees'), appWrap = $('.app-wrap');
-  function treeStart() {
-    var rest = trees.offsetTop;                                      // topo das árvores no fim do trajeto
-    return Math.min(0, innerHeight * .865 - rest);                    // no início, só as copas aparecem
+  /* ---------- Parallax do hero: céu lento, app no ritmo da página, linhas revelando o app ---------- */
+  var hero = $('.hero'), wave = $('.hero__wave');
+  function waveStart() {
+    var rest = wave.offsetTop;                                       // topo das linhas no fim do trajeto
+    return Math.min(0, innerHeight * .8 - rest);                    // no início, só a crista aparece
   }
   var heroEnd = function () { return hero.offsetHeight; };
-  par(trees, treeStart, 0, 0, function () { return Math.max(1, hero.offsetHeight - innerHeight * .9); });
+  par(wave, waveStart, 0, 0, function () { return Math.max(1, hero.offsetHeight - innerHeight * .9); });
   par($('.hero__sky'), 0, function () { return innerHeight * .42; }, 0, heroEnd);
   par($('.app'), 0, -46, 0, heroEnd);
   gsap.fromTo('.strip', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1, scrollTrigger: { trigger: '.strip', start: 'top 92%' } });
@@ -167,15 +167,9 @@
     var box = $(g[0]), items = $$(g[1], box).filter(function (e) { return e.parentElement === box; });
     ScrollTrigger.batch(items, { start: 'top 92%', once: true, onEnter: function (b) { gsap.fromTo(b, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 1.15, stagger: .13 }); } });
   });
-  $$('[data-par]').forEach(function (el) {
-    var v = +el.dataset.par, box = el.closest('.hub,.vault,.why');
-    par(el, v, -v, function () { return top(box) - innerHeight; }, function () { return top(box) + box.offsetHeight; });
-  });
   var word = $('.foot__word');
-  [['span', .6], ['img', .34]].forEach(function (w) {
-    var el = $(w[0], word);
-    par(el, function () { return el.offsetHeight * w[1]; }, 0, function () { return top(word) - innerHeight; }, function () { return top(word) + word.offsetHeight - innerHeight; });
-  });
+  var nome = $('span', word);
+  par(nome, function () { return nome.offsetHeight * .5; }, 0, function () { return top(word) - innerHeight; }, function () { return top(word) + word.offsetHeight - innerHeight; });
 
   /* ---------- Laços: só rodam quando estão na tela ---------- */
   var loops = [], rolling = false, rest;
